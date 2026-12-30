@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Letter For You My Wagyu Steak, 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  min-height: 100vh; overflow-x: hidden; text-align: center;
+  background: radial-gradient(circle at 50% 40%, #8e2440, #4a0d1f 60%, #2a0611);
+  color: #fbeee0; font: 600 20px 'Cormorant Garamond', serif;
+}
+.screen { display: none; min-height: 100vh; padding: 40px 18px; flex-direction: column; align-items: center; justify-content: center; gap: 22px; position: relative; z-index: 2; }
+.screen.on { display: flex; animation: enter 1s both; }
+@keyframes enter { from { opacity: 0; transform: translateY(30px) scale(.96); } }
+h1 { font: 600 42px 'Dancing Script', cursive; }
+button.btn { background: #f6ead6; color: #6b1229; border: 2px solid #c99a4b; border-radius: 40px; padding: 12px 28px; font: 600 19px 'Cormorant Garamond', serif; cursor: pointer; }
+
+/* ENVELOPE */
+.envelope { width: min(92vw, 420px); height: min(62vw, 280px); position: relative; cursor: pointer; border: 0; background: #f6ead6; border-radius: 6px; box-shadow: 0 25px 50px #0009; animation: float 3s ease-in-out infinite; }
+.flap { position: absolute; inset: 0 0 auto; height: 62%; background: #ead9bd; clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top; transition: transform .8s; z-index: 2; }
+.seal { position: absolute; left: 50%; top: 62%; translate: -50% -50%; width: 82px; height: 82px; border-radius: 46% 54% 50% 50% / 52% 47% 53% 48%; background: radial-gradient(circle at 35% 30%, #b8324f, #6e0f27); box-shadow: inset 0 0 0 8px #84162f, 0 5px 12px #0007; color: #f2cd7d; font-size: 36px; line-height: 82px; z-index: 3; animation: beat 1.3s infinite; transition: opacity .4s; }
+.open-text { position: absolute; top: 14%; width: 100%; z-index: 3; color: #3c0a18; font: italic 600 28px 'Cormorant Garamond', serif; }
+.to-name { position: absolute; bottom: 7%; width: 100%; color: #7a4a4f; font: italic 600 28px 'Cormorant Garamond', serif; }
+.opening { animation: none; }
+.opening .flap { transform: rotateX(180deg); }
+.opening .seal, .opening .open-text { opacity: 0; animation: none; }
+@keyframes float { 50% { transform: translateY(-12px); } }
+@keyframes beat { 15% { scale: 1.12; } 30% { scale: 1; } }
+
+/* PHOTOS */
+.polaroid { background: #fffaf2; padding: 12px 12px 16px; width: min(85vw, 340px); color: #5a1025; box-shadow: 0 18px 40px #0008; }
+.polaroid img { width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block; background: #e9d5d0; }
+.polaroid p { margin-top: 10px; font: 600 26px 'Dancing Script', cursive; }
+.flip { animation: flip .7s both; }
+@keyframes flip { from { opacity: 0; transform: rotate(12deg) translateX(80px); } to { transform: rotate(-3deg); } }
+
+/* SONG */
+.disc { width: 230px; height: 230px; border-radius: 50%; background: repeating-radial-gradient(#111 0 4px, #2b2b2b 5px 6px); display: grid; place-items: center; box-shadow: 0 18px 40px #0009; }
+.disc span { width: 90px; height: 90px; border-radius: 50%; background: #9e2a45; display: grid; place-items: center; font-size: 36px; }
+.disc.spin { animation: spin 4s linear infinite; }
+@keyframes spin { to { rotate: 360deg; } }
+
+/* LETTER */
+.paper { width: min(94vw, 500px); background: #fbf2e2 repeating-linear-gradient(transparent 0 33px, #e3cbbd 33px 34px); color: #4a0d1f; text-align: left; padding: 34px 26px; border: 8px double #9e2a45; border-radius: 6px; font: 600 23px/34px 'Dancing Script', cursive; white-space: pre-wrap; box-shadow: 0 20px 45px #0008; min-height: 420px; }
+
+.heart { position: fixed; bottom: -40px; pointer-events: none; z-index: 1; animation: rise linear forwards; }
+@keyframes rise { to { transform: translateY(-115vh) rotate(40deg); opacity: 0; } }
+</style>
+</head>
+<body>
+
+<section class="screen on" id="s1">
+  <h1>May sulat ka 🤍</h1>
+  <button class="envelope" id="envelope">
+    <div class="flap"></div>
+    <div class="open-text">Click to open</div>
+    <div class="seal">♥</div>
+    <div class="to-name" id="toName"></div>
+  </button>
+</section>
+
+<section class="screen" id="s2">
+  <h1>Our 2026 memories</h1>
+  <div class="polaroid" id="card"><img id="photo" alt="memory"><p id="caption"></p></div>
+  <button class="btn" id="nextPhoto">Next memory ♡</button>
+</section>
+
+<section class="screen" id="s3">
+  <h1>This song reminds me of you</h1>
+  <div class="disc" id="disc"><span>🎵</span></div>
+  <p id="songTitle"></p>
+  <p id="songNote"></p>
+  <button class="btn" id="playBtn">Play ▶</button>
+  <button class="btn" id="toLetter">Read my letter 💌</button>
+</section>
+
+<section class="screen" id="s4">
+  <h1 id="greeting"></h1>
+  <div class="paper" id="letter"></div>
+  <button class="btn" id="again">Open again ↺</button>
+</section>
+
+<audio id="audio" loop></audio>
+
+<script>
+// ========= DITO KA LANG MAG-EDIT =========
+const CONFIG = {
+  to: "Lovee",
+  from: "Cutiepiesugarpiepookiepie LOVEster tail ♡",
+  photos: [
+    { src: "dec1.jpg", caption: "In our own little world, love ♡" },
+    { src: "dec2.jpg", caption: "soft moments(bating araw natin haha)" },
+    { src: "dec3.jpg", caption: "Us this December ♡" },
+    { src: "dec4.jpg", caption: "DEC | My fav photo this year >.<" },
+    { src: "dec5.jpg", caption: "DEC | You make ordinary days feel a little more special♡" },
+    { src: "nov.jpeg", caption: "NOV | Our late celeb for motmot, thx for fud hihi" },
+    { src: "sep.jpg", caption: "SEP | OUR FIRST EVER CINE TGT AS YOU BEING MY BF!!" },
+    { src: "aug.jpg", caption: "AUG | After school kain, i miss dis. i love you♡" },
+    { src: "aug1.jpg", caption: "AUG | First ever photoboothh!! so hapii♡" },
+    { src: "july.jpg", caption: "JULY | Day na nakikipamilya ako haha >-<" },
+    { src: "july1.jpg", caption: "JULY | Cute little datedate ♡" },
+    { src: "july2.jpg", caption: "JULY | I love seeing you happy, especially when I know I made you smile. ♡" },
+    { src: "july3.jpg", caption: "JULY | I hope life treats you as kindly as you treat the people around you.♡" },
+    { src: "june.jpg", caption: "JUNE | You're someone I'd gladly make more memories with. ♡" },
+    { src: "june1.jpg", caption: "JUNE | You deserve the same happiness you bring into my life. ♡" },
+    { src: "may.jpg", caption: "MAY | I hope we get to experience more firsts, adventures, and random little dates together. ♡" },
+    { src: "may1.jpg", caption: "MAY | No matter how busy life gets, I hope we never run out of stories to tell each other. ♡" },
+    { src: "april.jpg", caption: "APRIL | I'm proud of you, even for the little things you think don't matter. ♡" },
+    { src: "april1.jpg", caption: "APRIL | Thank you for the efforts you make, even the ones you don't notice. ♡" },
+    { src: "feb.jpg", caption: "FEB | I love how we can be silly one moment and serious the next. ♡" },
+    { src: "feb2.jpg", caption: "FEB | If there's one thing I want you to carry into the new year, it's the reminder that you're doing better than you think.♡" },
+    { src: "jan.jpg", caption: "JAN | And lastly, I just want you to know that I love having you in my life. More than these little words could ever explain. ♡ ♡" }
+  ],
+  song: "song.mp3",
+  songTitle: "Saksi Ang Langit - December Avenue",
+  songNote: "So, it may sound cliché, but I chose “Saksi ang Langit” as our song before 2026 comes to an end because it reminds me of everything we've been through together. All the challenges, the hard work, and the times we had to stay strong despite everything. This year may have been soooo tough for both of us, but I'm glad we kept going. I know there will be more challenges ahead, but I believe we'll always find our way through them together. We'll continue to grow, shine, and rise as we once dreamed. May the coming year bring us more happiness, understanding, patience, and reasons to stay strong. Here's to becoming closer, stronger, and making more beautiful memories together. I hope we never stop choosing to grow alongside each other. ♡",
+  letter: `Sa taong mahal ko,
+DAGOHOY ANTHONY S,
+
+Uhmm, hindi ko alam kung paano magsisimula, but one thing I know is that I'm genuinely happy kasi na-overcome natin yung taon na 'to. I'm so proud of you for staying strong despite all the challenges you've faced. You went through looooots of things in life, and so did I. And honestly, that's just the beginning of our story.
+
+I want this to be special kasi this is my first Christmas with you, not just as my manliligaw like last year, but as someone who's become so much more special to me. I want us to end this year on a beautiful note, kahit na ang daming nangyari and things weren't always easy.
+
+So, let's go back to the pictures from earlier. As you can see, they're arranged from December to January. I started with December kasi gusto kong makita mo kung paano tayo nag-grow and how far we've come. Gusto kong makita mo kung ano na tayo ngayon compared to who we were before. May two months nga lang na walang pictures kasi wala tayong picture together during those times HAHAHAHA. Kidding aside, every single picture has a memory attached to it, and those moments are honestly some of the highlights of my year.
+
+I never thought we'd become this close. Way back in JHS, nakikita lang kita sa daan, tapos ngayon halos idikit mo na sarili mo sa akin. CHAROT HAHAHAHAHA.
+
+During our SHS days, first year, doon tayo nagkakilala. And I won't deny it, I was attracted to you. I loved how gentleman you were and how hands-on you were with everything. Although, mapang-asar ka rin talaga. I know you're a sensitive person kahit hindi masyadong halata kasi you tend to let things slide just to avoid unnecessary drama.
+
+I'll be honest, ha? I'm really happy that I decided to message you. I never regretted doing that, kahit na puro war yung first year natin HAHAHAHA. Well, immature days, I guess. But maybe if things didn't happen that way, we wouldn't have ended up here. Minsan petty pa rin yung reasons ko kapag nag-aaway tayo, pero look at you now! Ang galing mo nang mag-handle ng situations. See? I can see how much you've improved, love. I notice your efforts, your changes, and even the little things you do differently now. I know you have a point sometimes whenever we argue; ayoko lang talagang i-admit agad. HAHAHAHA.
+
+G12. I'm not saying it was the best school year academically, but it was definitely one of my favorite years because I had you with me. You kept me company, and somehow, all the emotions we had during G11 turned into actual memories during G12. I will never forget how we used to panic because of ANES. Alam mo na 'yon, nhay HAHAHAHAHAHA. Langhap hangin ng probinsya sana siya.
+
+Anyway, I know how much those entrance exams put us through. We did our best, and I hope you never forget that. We had our fair share of disappointments and regrets, but look at us now. We're still here, still trying, and still finding ways to move forward kahit minsan parang wala na tayong choice. That's how strong we've become, love.
+
+**And now, college days!** Our first year together, magkaklase pa tayo! It was honestly awkward for me at first, but you were there, making things feel a little easier. Kahit walang pera, hala sige pa rin! HAHAHAHA.
+
+One memory I won't forget is yung time na pinalayas kita. I felt bad for you, and I never wanted you to experience my anger that day. But I couldn't help how I felt. I know I also have things to work on, especially when it comes to handling my emotions. Minsan kasi, I get jealous, okay!? CHAROT HAHAHAHA.
+
+But seriously, remember those times na halos wala na tayong pera, kahit pamasahe? Kahit magalit ako or kung ano-ano pa ang masabi ko, I could never bring myself to let you walk home alone. Hindi ko kayang hayaang gano'n ka. I care about you so much, and I treasure you more than you probably realize.
+
+I also want you to know that I appreciate your family so much, especially si Tita. She has a special place in my heart because she made me feel like I was already part of your family. Actually, I kind of regret not being able to visit her. I really do. But every time I look at you, I see how well she raised you. I hope you never forget how loved and appreciated you are, love. I love you so much, and I mean that. Itatak mo 'yan sa ulo mo!
+
+Before 2026 officially ends, I want to leave behind all the things that no longer deserve a place in our lives. All the negativity, unnecessary worries, and things that kept weighing us down. I want us to welcome 2027 with a fresh start, with better mindsets and more room to grow together.
+
+I want us to keep growing, not just as a couple but also as individuals. Nawa'y patatagin pa tayo ng Diyos, especially the relationship we've built. Let's explore more, experience new things, make more memories, and learn from every challenge that comes our way.
+
+And lastly, **GRADUATE TOGETHER, NO MATTER WHAT!!!**
+
+Whatever happens, I hope we never lose sight of that dream. If we need to work hard, we'll find a way. If things get difficult, we'll figure them out one step at a time. Walang susuko sa atin just because things aren't going according to plan. I trust you, and I trust what we're building together.
+
+I know we still have so much to learn, and we're far from perfect, but I'm looking forward to experiencing all those things with you. I hope we continue choosing patience, understanding, and growth, even on days when things aren't easy.
+
+I love you so much, love. I'm really happy that it's you I'm making these memories with. I hope you know that your presence means a lot to me, and I look forward to having more years, more pictures, more random adventures, and more stories that we'll laugh about someday.
+
+**Here's to us, to everything we've overcome, and to everything that's still waiting for us.**
+
+Happy New Year, my love! I love you soooo much! ♡
+
+I love you always. in all way.♡`
+};
+// =========================================
+
+const $ = id => document.getElementById(id);
+const audio = $("audio");
+let index = 0, typing;
+
+$("toName").textContent = "To " + CONFIG.to;
+$("songTitle").textContent = CONFIG.songTitle;
+$("songNote").textContent = CONFIG.songNote;
+audio.src = CONFIG.song;
+
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("on"));
+  $(id).classList.add("on");
+  window.scrollTo(0, 0);
+}
+
+function showPhoto() {
+  const p = CONFIG.photos[index];
+  $("photo").src = p.src;
+  $("caption").textContent = p.caption;
+  $("card").classList.remove("flip");
+  void $("card").offsetWidth; // restart animation
+  $("card").classList.add("flip");
+}
+
+$("envelope").onclick = () => {
+  $("envelope").classList.add("opening");
+  setTimeout(() => { index = 0; showPhoto(); show("s2"); }, 1400);
+};
+
+$("nextPhoto").onclick = () => {
+  index++;
+  if (index < CONFIG.photos.length) showPhoto();
+  else show("s3");
+};
+
+$("playBtn").onclick = () => {
+  if (audio.paused) {
+    audio.play().catch(() => $("songTitle").textContent = "Hindi ma-play. Check kung nasa folder ang song.mp3");
+  } else audio.pause();
+};
+audio.onplay = () => { $("disc").classList.add("spin"); $("playBtn").textContent = "Pause ⏸"; };
+audio.onpause = () => { $("disc").classList.remove("spin"); $("playBtn").textContent = "Play ▶"; };
+
+$("toLetter").onclick = () => {
+  show("s4");
+  $("greeting").textContent = "Dear " + CONFIG.to + ",";
+  const text = Array.from(CONFIG.letter + "\n\nLove,\n" + CONFIG.from);
+  let i = 0;
+  clearInterval(typing);
+  typing = setInterval(() => {
+    $("letter").textContent = text.slice(0, ++i).join("");
+    if (i >= text.length) clearInterval(typing);
+  }, 35);
+};
+
+$("again").onclick = () => {
+  audio.pause();
+  audio.currentTime = 0;
+  $("envelope").classList.remove("opening");
+  show("s1");
+};
+
+setInterval(() => {
+  const h = document.createElement("span");
+  h.className = "heart";
+  h.textContent = ["♥", "♡", "🌹", "✨"][Math.floor(Math.random() * 4)];
+  h.style.left = Math.random() * 96 + "vw";
+  h.style.color = ["#f4a6b8", "#fbeee0", "#d9405f"][Math.floor(Math.random() * 3)];
+  h.style.fontSize = 14 + Math.random() * 24 + "px";
+  h.style.animationDuration = 6 + Math.random() * 6 + "s";
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 12000);
+}, 400);
+</script>
+</body>
+</html>
